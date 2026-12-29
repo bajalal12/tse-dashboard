@@ -1,0 +1,98 @@
+{
+  "updated_at": "2026-12-28 22:58",
+  "global": {
+    "silver_usd": 41.99,
+    "gold_usd": 3602,
+    "gsr": 85.8
+  },
+  "symbols": [
+    {
+      "sym": "سامان",
+      "strat": "MACD | IchiRS",
+      "sig": "HOLD",
+      "last": 18540,
+      "close": 18720,
+      "stop": 17342,
+      "rsi": 90,
+      "vol": 3.2,
+      "chg": -1.3
+    },
+    {
+      "sym": "فپردیس",
+      "strat": "ST3 + Trail8%",
+      "sig": "HOLD",
+      "last": 175000,
+      "close": 175000,
+      "stop": 153364,
+      "rsi": 95,
+      "vol": 0.7,
+      "chg": 5.0
+    },
+    {
+      "sym": "مایکت",
+      "strat": "ST3 + Trail8%",
+      "sig": "HOLD",
+      "last": 384600,
+      "close": 384100,
+      "stop": 365516,
+      "rsi": 82,
+      "vol": 1.2,
+      "chg": 5.0
+    },
+    {
+      "sym": "فکور",
+      "strat": "ST3 + Trail8%",
+      "sig": "HOLD",
+      "last": 12450,
+      "close": 12350,
+      "stop": 11273,
+      "rsi": 73,
+      "vol": 1.0,
+      "chg": 1.1
+    },
+    {
+      "sym": "اهرم",
+      "strat": "MACD | Chand",
+      "sig": "HOLD",
+      "last": 138799,
+      "close": 139386,
+      "stop": 125569,
+      "rsi": 71,
+      "vol": 1.1,
+      "chg": 0.0
+    },
+    {
+      "sym": "خساپا",
+      "strat": "MACD+EMA50",
+      "sig": "HOLD",
+      "last": 911,
+      "close": 894,
+      "stop": 838,
+      "rsi": 65,
+      "vol": 1.0,
+      "chg": 2.7
+    },
+    {
+      "sym": "قیراط",
+      "strat": "Global_Gate+Loc",
+      "sig": "EXIT",
+      "last": 42810,
+      "close": 42841,
+      "stop": 42000,
+      "rsi": 39,
+      "vol": 5.5,
+      "chg": 0.4
+    },
+    {
+      "sym": "نقراط",
+      "strat": "Global+BB_RSI",
+      "sig": "EXIT",
+      "last": 9961,
+      "close": 9971,
+      "stop": 9920,
+      "rsi": 30,
+      "vol": 0.7,
+      "chg": -0.3
+    }
+  ]
+}

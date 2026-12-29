@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<meta name="theme-color" content="#0b1020">
+<title>داشبورد سبد کمّی</title>
+<style>
+  :root {
+    --bg: #070b14;
+    --card: rgba(255, 255, 255, 0.06);
+    --border: rgba(255, 255, 255, 0.12);
+    --text: #eef2ff;
+    --muted: #94a3b8;
+    --hold: #38bdf8;
+    --exit: #fb7185;
+    --ok: #34d399;
+    --warn: #fbbf24;
+  }
+  * { box-sizing: border-box; font-family: Tahoma, system-ui, sans-serif; }
+  body {
+    margin: 0; padding: 14px; background: radial-gradient(circle at top, #172554 0%, var(--bg) 55%);
+    color: var(--text); min-height: 100vh;
+  }
+  .header {
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 12px 14px; border-radius: 16px; background: var(--card);
+    border: 1px solid var(--border); backdrop-filter: blur(12px); margin-bottom: 12px;
+  }
+  .title { font-size: 16px; font-weight: bold; }
+  .sub { font-size: 11px; color: var(--muted); margin-top: 4px; }
+  .glob {
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 12px;
+  }
+  .gbox {
+    background: var(--card); border: 1px solid var(--border); border-radius: 12px;
+    padding: 10px 8px; text-align: center;
+  }
+  .gbox .lbl { font-size: 10px; color: var(--muted); }
+  .gbox .val { font-size: 13px; font-weight: bold; margin-top: 4px; }
+  .tabs { display: flex; gap: 8px; margin-bottom: 12px; }
+  .tab {
+    flex: 1; padding: 8px; border-radius: 10px; border: 1px solid var(--border);
+    background: var(--card); color: var(--text); font-size: 12px; cursor: pointer;
+  }
+  .tab.active { background: rgba(56, 189, 248, 0.22); border-color: var(--hold); }
+  .card {
+    background: var(--card); border: 1px solid var(--border); backdrop-filter: blur(12px);
+    border-radius: 16px; padding: 12px; margin-bottom: 10px;
+  }
+  .row1 { display: flex; justify-content: space-between; align-items: center; }
+  .sym { font-size: 15px; font-weight: bold; }
+  .strat { font-size: 10px; color: var(--muted); background: rgba(255,255,255,0.06); padding: 3px 7px; border-radius: 8px; margin-right: 6px; }
+  .badge { font-size: 11px; font-weight: bold; padding: 4px 10px; border-radius: 20px; }
+  .b-hold { background: rgba(56,189,248,0.18); color: var(--hold); border: 1px solid rgba(56,189,248,0.4); }
+  .b-exit { background: rgba(251,113,133,0.18); color: var(--exit); border: 1px solid rgba(251,113,133,0.4); }
+  .metrics {
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px;
+    margin-top: 10px; padding-top: 10px; border-top: 1px solid rgba(255,255,255,0.08);
+    font-size: 11px;
+  }
+  .m-lbl { color: var(--muted); font-size: 10px; }
+  .m-val { font-weight: bold; margin-top: 2px; }
+  .pos { color: var(--ok); } .neg { color: var(--exit); } .hot { color: var(--warn); }
+</style>
+</head>
+<body>
+  <div class="header">
+    <div>
+      <div class="title">داشبورد کمّی سبد</div>
+      <div class="sub" id="updated">در حال بارگذاری...</div>
+    </div>
+    <button class="tab" style="flex:0 0 auto;padding:6px 12px" onclick="loadData()">↻</button>
+  </div>
+
+  <div class="glob">
+    <div class="gbox"><div class="lbl">اونس نقره</div><div class="val" id="g-ag">—</div></div>
+    <div class="gbox"><div class="lbl">اونس طلا</div><div class="val" id="g-au">—</div></div>
+    <div class="gbox"><div class="lbl">نسبت طلا/نقره</div><div class="val" id="g-gsr">—</div></div>
+  </div>
+
+  <div class="tabs">
+    <button class="tab active" onclick="setFilter('ALL', this)">همه</button>
+    <button class="tab" onclick="setFilter('HOLD', this)">🔵 نگهداری</button>
+    <button class="tab" onclick="setFilter('EXIT', this)">⚪️ نقد/خروج</button>
+  </div>
+
+  <div id="list"></div>
+
+<script>
+let rawData = null;
+let curFilter = 'ALL';
+
+const fmt = n => Number(n || 0).toLocaleString('en-US');
+
+function setFilter(f, btn) {
+  curFilter = f;
+  document.querySelectorAll('.tabs .tab').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  render();
+}
+
+function render() {
+  if (!rawData) return;
+  document.getElementById('updated').textContent = 'آخرین آپدیت: ' + (rawData.updated_at || '—');
+  const g = rawData.global || {};
+  document.getElementById('g-ag').textContent = g.silver_usd ? g.silver_usd + '$' : '—';
+  document.getElementById('g-au').textContent = g.gold_usd ? g.gold_usd + '$' : '—';
+  document.getElementById('g-gsr').textContent = g.gsr || '—';
+
+  const list = document.getElementById('list');
+  list.innerHTML = '';
+  const items = (rawData.symbols || []).filter(s => curFilter === 'ALL' || s.sig === curFilter);
+  for (const s of items) {
+    const gap = s.close > 0 ? ((s.last - s.close) / s.close * 100) : 0;
+    const isHold = s.sig === 'HOLD';
+    const rsiCls = s.rsi >= 80 ? 'hot' : (s.rsi <= 35 ? 'neg' : '');
+    const chgCls = s.chg > 0 ? 'pos' : (s.chg < 0 ? 'neg' : '');
+    list.innerHTML += `
+      <div class="card">
+        <div class="row1">
+          <div><span class="sym">${s.sym}</span><span class="strat">${s.strat}</span></div>
+          <span class="badge ${isHold ? 'b-hold' : 'b-exit'}">${isHold ? 'نگهداری' : 'خروج / نقد'}</span>
+        </div>
+        <div class="metrics">
+          <div><div class="m-lbl">آخرین / تغییر</div><div class="m-val ${chgCls}">${fmt(s.last)} (${s.chg >= 0 ? '+' : ''}${s.chg}%)</div></div>
+          <div><div class="m-lbl">پایانی / شکاف</div><div class="m-val">${fmt(s.close)} (${gap >= 0 ? '+' : ''}${gap.toFixed(1)}%)</div></div>
+          <div><div class="m-lbl">حد ضرر</div><div class="m-val">${fmt(s.stop)}</div></div>
+          <div><div class="m-lbl">RSI</div><div class="m-val ${rsiCls}">${s.rsi}</div></div>
+          <div><div class="m-lbl">حجم نسبی</div><div class="m-val ${s.vol >= 2 ? 'hot' : ''}">${s.vol}x${s.vol >= 2 ? ' 🔥' : ''}</div></div>
+          <div><div class="m-lbl">فاصله تا حد ضرر</div><div class="m-val">${s.stop > 0 ? ((s.last - s.stop)/s.last*100).toFixed(1)+'%' : '—'}</div></div>
+        </div>
+      </div>`;
+  }
+}
+
+async function loadData() {
+  try {
+    const r = await fetch('snapshot.json?t=' + Date.now());
+    rawData = await r.json();
+    render();
+  } catch (e) {
+    document.getElementById('updated').textContent = 'خطا در خواندن snapshot.json';
+  }
+}
+loadData();
+</script>
+</body>
+</html>
